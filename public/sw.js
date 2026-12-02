@@ -1,11 +1,11 @@
-const CACHE_VERSION = "londe-pwa-v3";
+const CACHE_VERSION = "londe-pwa-v4";
 const APP_SHELL = `${CACHE_VERSION}-shell`;
 const PAGE_CACHE = `${CACHE_VERSION}-pages`;
 const IMAGE_CACHE = `${CACHE_VERSION}-images`;
 const SHELL_FILES = [
   "/", "/index.html", "/offline.html", "/manifest.webmanifest",
   "/css/style.css", "/css/dark-theme.css", "/js/api.js", "/js/shop.js",
-  "/js/pwa.js", "/images/londe-logo.png", "/images/pwa-icon.svg"
+  "/js/pwa.js", "/images/londe-logo.png", "/images/londe-mark.png", "/images/londe-lockup.png", "/images/pwa-icon.svg"
 ];
 
 self.addEventListener("install", (event) => {

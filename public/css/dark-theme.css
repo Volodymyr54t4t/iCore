@@ -966,3 +966,62 @@ input:focus,select:focus,textarea:focus,.checkout-form input:focus,.checkout-for
 .product-card-prices b { font-size:clamp(15px,1.35vw,23px); line-height:1.15; letter-spacing:-.025em; white-space:nowrap; }
 .product-card-prices del { color:#999; font-size:11px; }
 @media(max-width:760px){.grid{gap:12px}.product-card .card-body{gap:8px;padding:12px 11px 13px}.product-card-meta{font-size:9px;gap:5px}.product-card h3{font-size:14px}.product-card-purchase{grid-template-columns:1fr;gap:7px}.product-card-purchase>.btn,.product-card-purchase>.btn:not(.ghost){min-height:40px}.product-card-prices b{font-size:16px}}
+
+/* LONDE brand system: soft charcoal, pearl silver and champagne */
+:root {
+  --bg:#090806;
+  --surface:#15130f;
+  --ink:#f4efe4;
+  --muted:#aaa18e;
+  --line:rgba(226,210,177,.12);
+  --blue:#d2ae68;
+  --blue-hover:#ead29a;
+  --shadow:0 24px 70px rgba(0,0,0,.36);
+}
+body { background:radial-gradient(850px 450px at 50% -18%,rgba(210,174,104,.09),transparent 75%),var(--bg); }
+.nav { border-bottom-color:rgba(210,174,104,.16); background:rgba(10,9,7,.88); }
+.nav-inner { min-height:72px; }
+.logo { gap:9px; }
+.logo img { width:42px; height:42px; filter:drop-shadow(0 2px 12px rgba(255,255,255,.14)); }
+.logo span { color:#f4efe4; font-size:13px; letter-spacing:.1em; }
+.logo span small { color:#d2ae68; font-size:8px; letter-spacing:.22em; }
+.nav-links { color:#d7cfbd; }
+.nav-links a:hover,.nav a:hover { color:#f1d99f; }
+.eyebrow,.eyebrow.dark { color:#c9b27d; }
+.hero-home .hero-art img { background:#17140e; box-shadow:0 30px 90px rgba(0,0,0,.48),0 0 70px rgba(210,174,104,.08); }
+.hero-glow-left,.hero-glow-right { background:#bb9650; opacity:.16; }
+.launch-banner { background:radial-gradient(circle at 80% 40%,#3b301e 0,#1a1711 44%,#0e0d0a 80%); }
+.category-card-dark,.category-card-light { background:linear-gradient(145deg,#302a1d,#17140f); }
+.chip:hover,.chip.active { border-color:rgba(210,174,104,.62); color:#f6e5bd; background:#302617; }
+.grid .product-card { border-color:rgba(226,210,177,.1); background:linear-gradient(155deg,#1b1812,#11100d); box-shadow:0 18px 42px rgba(0,0,0,.3); }
+.grid .product-card:hover { border-color:rgba(210,174,104,.4); box-shadow:0 25px 58px rgba(0,0,0,.4),0 0 35px rgba(210,174,104,.07); }
+.product-card-media { background:radial-gradient(ellipse at 50% 48%,#302a1e 0,#1d1912 65%,#15120d 100%); }
+.product-category { color:#211a0e; background:#d9bd7a; }
+.product-discount { color:#f7ead1; background:#745c33; }
+.product-card-compare.is-selected { color:#20170b; background:#d9bd7a; }
+.product-card-purchase>.btn,.product-card-purchase>.btn:not(.ghost) { border:1px solid #d2ae68; border-radius:8px; color:#17120a; background:linear-gradient(135deg,#ecd49b,#bf9650); box-shadow:0 8px 22px rgba(184,143,66,.16); }
+.product-card-purchase>.btn:hover { background:#ead29a; }
+.feature-tile { background-color:#1c1912; }
+.feature-tile,.category-card,.filters,.catalog-facets,.product-photo { border-color:rgba(226,210,177,.13); }
+.footer { border-top:1px solid rgba(210,174,104,.16); background:#080705; }
+.footer-logo img { display:block; width:138px; height:auto; max-height:78px; object-fit:contain; }
+.about-mark { width:min(430px,100%); height:auto; aspect-ratio:480/273; padding:24px; border:1px solid rgba(210,174,104,.18); border-radius:28px; background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(210,174,104,.025)); }
+.about-mark img { width:100%; height:auto; }
+.receipt-header>img { width:min(190px,100%); height:auto; }
+.info-hero,.values-band,.contact-layout { background-color:#15120d; }
+.info-hero { background-image:radial-gradient(700px 280px at 80% 10%,rgba(210,174,104,.12),transparent 70%); }
+.info-hero h1 i,.story-section h2 em,.faq-intro em,.warranty-hero h2 i,.contact-main i { color:#d8b873; }
+.info-link-grid a,.faq-list details,.info-content-card { border-color:rgba(226,210,177,.1); background:#15130f; }
+.info-link-grid a:hover { border-color:rgba(210,174,104,.4); }
+.info-feature-blue { background:linear-gradient(135deg,#4a3b20,#211a10); }
+.info-note { color:#f1e2bd; background:#302516; }
+.info-section-title>span { color:#d8b873; background:#302617; }
+.about-hero,.warranty-hero { background-color:#15120d; }
+.pwa-install-banner>img { object-fit:contain; background:#0a0907; }
+@media(max-width:560px) {
+  .nav-inner { min-height:62px; gap:10px; }
+  .logo img { width:36px; height:36px; }
+  .footer-logo img { width:118px; max-height:66px; }
+  .about-mark { width:100%; padding:17px; }
+  .receipt-header>img { width:130px; }
+}

@@ -1,7 +1,6 @@
 import "dotenv/config";
 import express from "express";
 import cookieParser from "cookie-parser";
-import net from "node:net";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -70,22 +69,6 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: "Внутрішня помилка сервера" });
 });
 
-function portFree(port) {
-  return new Promise((resolve) => {
-    const server = net.createServer();
-    server.once("error", () => resolve(false));
-    server.once("listening", () => server.close(() => resolve(true)));
-    server.listen(port, "0.0.0.0");
-  });
-}
-
-async function resolvePort(preferred) {
-  for (let port = preferred; port < preferred + 40; port += 1) {
-    if (await portFree(port)) return port;
-  }
-  throw new Error("Немає вільного порту");
-}
-
 function openBrowser(url) {
   if (process.env.OPEN_BROWSER === "0") return;
   const cmd = process.platform === "darwin" ? "open" : process.platform === "win32" ? "start" : "xdg-open";
@@ -114,8 +97,7 @@ async function start() {
   startWeeklyJabkoSync();
   startTelegramPostScheduler();
 
-  const preferred = Number(process.env.PORT) || 3001;
-  const port = await resolvePort(preferred);
+  const port = Number(process.env.PORT) || 3001;
   const shopUrl = `http://localhost:${port}`;
   const adminUrl = `${shopUrl}/admin/login.html`;
 

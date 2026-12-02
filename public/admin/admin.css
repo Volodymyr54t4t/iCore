@@ -126,3 +126,11 @@ th,td { border-color:var(--line); }
   .login-card-wrap { padding:0 14px 26px; }
   .login { padding:23px 19px; }
 }
+
+/* LONDÉ identity shared with the storefront */
+:root { --blue:#c9a85f; --blue-soft:#302617; --violet:#c9a85f; }
+.brand img,.login-brand img { filter:drop-shadow(0 2px 12px rgba(255,255,255,.12)); }
+.brand span,.login-brand span { color:#f4efe4; }
+.brand small,.login-brand small { color:#d2ae68; }
+.side nav a.active i,.page-head p,.login-icon { color:#d2ae68; }
+.side nav a.active,.side nav a:hover { background:#302617; }
