@@ -152,18 +152,24 @@ export function nav(me = null) {
     <header class="nav">
       <div class="nav-inner">
         <a class="logo" href="/" aria-label="LONDÉ by CVV — на головну"><img src="/images/londe-mark.png" alt="" /><span>LONDÉ <small>BY CVV</small></span></a>
-        <a class="nav-catalog" href="/#catalog"><span aria-hidden="true">☰</span> Каталог</a>
+        <div class="nav-catalog-wrap">
+          <button class="nav-catalog" id="catalog-menu-toggle" type="button" aria-expanded="false" aria-controls="catalog-dropdown">Каталог <span class="catalog-chevron" aria-hidden="true">▾</span></button>
+          <div class="catalog-dropdown" id="catalog-dropdown" hidden>
+            <div class="catalog-dropdown-head"><strong>Каталог товарів</strong><a href="/#catalog">Усі товари →</a></div>
+            <div class="catalog-dropdown-content"><div><p>Категорії</p><div class="catalog-dropdown-categories" id="nav-category-links"><span class="catalog-menu-loading">Завантажуємо…</span></div></div><div><p>Популярні розділи</p><div class="catalog-dropdown-shortcuts"><a href="/?category=mac&amp;q=MacBook#catalog">Ноутбуки MacBook <span>→</span></a><a href="/?category=mac&amp;q=iMac#catalog">Комп’ютери iMac <span>→</span></a><a href="/?category=watch#catalog">Годинники Apple Watch <span>→</span></a><a href="/?category=ipad#catalog">Планшети iPad <span>→</span></a><a href="/?category=accessories#catalog">Аксесуари <span>→</span></a></div></div></div>
+          </div>
+        </div>
         <form class="nav-search" action="/" role="search"><label class="sr-only" for="site-search">Пошук товарів</label><span aria-hidden="true">⌕</span><input id="site-search" name="q" type="search" placeholder="Пошук товарів Apple" /></form>
         <nav class="nav-links">
-          <a href="/#iphone">iPhone</a>
-          <a href="/#mac">Mac</a>
-          <a href="/#airpods">AirPods</a>
-          <a href="/#watch">Watch</a>
+          <a href="/?category=iphone#catalog">iPhone</a>
+          <a href="/?category=mac#catalog">Mac</a>
+          <a href="/?category=airpods#catalog">AirPods</a>
+          <a href="/?category=watch#catalog">Watch</a>
         </nav>
         <div class="nav-spacer"></div>
         ${account}
-        <a class="tracking-link" href="/track-order.html" aria-label="Мої замовлення" title="Мої замовлення"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15M8 7h8M8 10h6"/><circle cx="18" cy="18" r="4" fill="#101218"/><path d="m16.5 18 1 1 2-2"/></svg><span>Мої замовлення</span></a>
-        <a class="tracking-link" href="/my-reservations.html" aria-label="Мої бронювання" title="Мої бронювання"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg><span>Мої бронювання</span></a>
+        <a class="tracking-link" href="/track-order.html" aria-label="Мої замовлення" title="Мої замовлення"><span>Мої замовлення</span></a>
+        <a class="tracking-link" href="/my-reservations.html" aria-label="Мої бронювання" title="Мої бронювання"><span>Мої бронювання</span></a>
         <a class="wishlist-link" href="/favorites.html" aria-label="Обране">Обране <b class="badge" data-wishlist-count hidden>0</b></a>
         <a class="cart-link" href="/cart.html">Кошик <b class="badge" data-cart-count hidden>0</b></a>
       </div>
@@ -176,12 +182,34 @@ export async function mountNav() {
   if (!host) return null;
   const me = await getCustomer();
   host.innerHTML = nav(me);
+  initCatalogMenu();
+  const searchInput = host.querySelector("#site-search");
+  if (searchInput) searchInput.value = new URLSearchParams(location.search).get("q") || "";
   updateCartBadge();
   updateWishlistBadge();
   await applySiteContent();
   mountSiteFooter();
   initCompareBar();
   return me;
+}
+
+function initCatalogMenu() {
+  const toggle = document.getElementById("catalog-menu-toggle");
+  const menu = document.getElementById("catalog-dropdown");
+  const links = document.getElementById("nav-category-links");
+  if (!toggle || !menu || !links) return;
+  const close = () => { menu.hidden = true; toggle.setAttribute("aria-expanded", "false"); };
+  toggle.addEventListener("click", () => {
+    menu.hidden = !menu.hidden;
+    toggle.setAttribute("aria-expanded", String(!menu.hidden));
+  });
+  document.addEventListener("click", (event) => { if (!event.target.closest(".nav-catalog-wrap")) close(); });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape") close(); });
+  api("/api/categories").then((categories) => {
+    const labels = { iphone: "Смартфони iPhone", mac: "Mac", airpods: "AirPods", ipad: "iPad", watch: "Apple Watch", accessories: "Аксесуари" };
+    const cleanLabel = (category) => labels[category.slug] || String(category.name || "").replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "").replace(/^[\p{P}\p{S}\s]+|[\p{P}\p{S}\s]+$/gu, "").trim();
+    links.innerHTML = categories.map((category) => `<a href="/?category=${encodeURIComponent(category.slug)}#catalog"><span>${cleanLabel(category)}</span><small>${Number(category.product_count || 0).toLocaleString("uk-UA")} товарів</small><b>→</b></a>`).join("") || '<span class="catalog-menu-unavailable">Категорії поки не завантажилися</span>';
+  }).catch(() => { links.innerHTML = '<span class="catalog-menu-unavailable">Не вдалося завантажити категорії</span>'; });
 }
 
 function mountSiteFooter() {

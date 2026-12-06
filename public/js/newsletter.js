@@ -1,4 +1,4 @@
-import { api } from "./api.js";
+import { api } from "./api.js?v=4";
 
 const form = document.getElementById("newsletter-form");
 const status = document.getElementById("newsletter-status");

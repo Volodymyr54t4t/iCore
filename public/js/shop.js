@@ -1,4 +1,4 @@
-import { api, formatPrice, addToCart, mountNav, showCartConfirmation, isFavorite, toggleFavorite, toast } from "./api.js";
+import { api, formatPrice, addToCart, mountNav, showCartConfirmation, isFavorite, toggleFavorite, toast } from "./api.js?v=4";
 import { addCompared, isCompared, removeCompared, getCompared, COMPARE_LIMIT } from "./compare.js";
 
 await mountNav();
@@ -20,7 +20,7 @@ const sortEl = document.getElementById("sort");
 const facetsEl = document.getElementById("catalog-facets");
 const moreEl = document.getElementById("catalog-more");
 const countEl = document.getElementById("catalog-result-count");
-let category = "";
+let category = new URLSearchParams(location.search).get("category") || "";
 let offset = 0;
 let total = 0;
 let requestId = 0;
@@ -160,8 +160,9 @@ async function load({ append = false } = {}) {
 }
 
 const categoriesPromise = api("/api/categories").then((categories) => {
+  const labels = { iphone: "iPhone", mac: "Mac", airpods: "AirPods", ipad: "iPad", watch: "Watch", accessories: "Аксесуари" };
   chipsEl.innerHTML = categories
-    .map((c) => `<button class="chip" data-category="${escapeHtml(c.slug)}" id="${escapeHtml(c.slug)}">${escapeHtml(c.name)}</button>`)
+    .map((c) => `<button class="chip ${c.slug === category ? "active" : ""}" data-category="${escapeHtml(c.slug)}" id="${escapeHtml(c.slug)}">${escapeHtml(labels[c.slug] || String(c.name || "").replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "").replace(/^[\p{P}\p{S}\s]+|[\p{P}\p{S}\s]+$/gu, "").trim())}</button>`)
     .join("");
 }).catch((error) => { chipsEl.innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`; });
 

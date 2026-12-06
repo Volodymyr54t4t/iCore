@@ -1,4 +1,4 @@
-import { api, addToCart, formatPrice, mountNav, toast } from "./api.js";
+import { api, addToCart, formatPrice, mountNav, toast } from "./api.js?v=4";
 
 const root = document.getElementById("account");
 const STATUS = {

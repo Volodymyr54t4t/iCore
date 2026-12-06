@@ -1,4 +1,4 @@
-import { api, formatPrice, addToCart, mountNav, showCartConfirmation, getRecentProducts, isFavorite, rememberProduct, toggleFavorite, toast } from "./api.js";
+import { api, formatPrice, addToCart, mountNav, showCartConfirmation, getRecentProducts, isFavorite, rememberProduct, toggleFavorite, toast } from "./api.js?v=4";
 import { addCompared, isCompared, removeCompared } from "./compare.js";
 
 await mountNav();

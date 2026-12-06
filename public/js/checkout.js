@@ -1,4 +1,4 @@
-import { api, formatPrice, getCart, saveCart, mountNav, toast } from "./api.js";
+import { api, formatPrice, getCart, saveCart, mountNav, toast } from "./api.js?v=4";
 
 function escapeAttr(value) {
   return String(value || "")

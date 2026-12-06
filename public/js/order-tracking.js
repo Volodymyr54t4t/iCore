@@ -1,4 +1,4 @@
-import { api, formatPrice, mountNav } from "./api.js";
+import { api, formatPrice, mountNav } from "./api.js?v=4";
 import { receiptMarkup } from "./receipt.js";
 
 const me = await mountNav();

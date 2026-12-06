@@ -1,4 +1,4 @@
-import { api, formatPrice, mountNav } from "./api.js";
+import { api, formatPrice, mountNav } from "./api.js?v=4";
 
 await mountNav();
 const content = document.getElementById("reservation-content");

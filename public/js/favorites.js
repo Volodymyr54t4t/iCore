@@ -1,4 +1,4 @@
-import { addToCart, formatPrice, getWishlist, mountNav, showCartConfirmation, toggleFavorite } from "./api.js";
+import { addToCart, formatPrice, getWishlist, mountNav, showCartConfirmation, toggleFavorite } from "./api.js?v=4";
 
 await mountNav();
 const host = document.getElementById("favorites");

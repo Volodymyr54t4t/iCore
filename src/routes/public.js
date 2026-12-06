@@ -103,8 +103,11 @@ const PRODUCT_SELECT = `
 
 publicRouter.get("/categories", asyncHandler(async (_req, res) => {
   const { rows } = await pool.query(
-    "SELECT id, slug, name FROM categories WHERE slug = ANY($1::text[]) ORDER BY array_position($1::text[], slug)",
-    [["iphone", "airpods", "mac"]]
+    `SELECT c.id, c.slug, c.name, COUNT(p.id)::int AS product_count
+     FROM categories c
+     JOIN products p ON p.category_id = c.id AND p.is_active = TRUE
+     GROUP BY c.id, c.slug, c.name
+     ORDER BY MIN(c.sort_order), c.name`
   );
   res.json(rows);
 }));
@@ -186,6 +189,9 @@ publicRouter.get("/products", asyncHandler(async (req, res) => {
   }
 
   let order = "p.featured DESC, p.id DESC";
+  if (sort === "featured") order = "p.featured DESC, p.id DESC";
+  if (sort === "newest") order = "p.created_at DESC, p.id DESC";
+  if (sort === "discount") order = "CASE WHEN p.old_price > p.price THEN (p.old_price - p.price)::numeric / NULLIF(p.old_price, 0) ELSE 0 END DESC, p.price ASC";
   if (sort === "price_asc") order = "p.price ASC";
   if (sort === "price_desc") order = "p.price DESC";
   if (sort === "name") order = "p.name ASC";

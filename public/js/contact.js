@@ -1,4 +1,4 @@
-import { api, mountNav } from "./api.js";
+import { api, mountNav } from "./api.js?v=4";
 
 await mountNav();
 
