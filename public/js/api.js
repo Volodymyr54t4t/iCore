@@ -152,12 +152,13 @@ export function nav(me = null) {
     <header class="nav">
       <div class="nav-inner">
         <a class="logo" href="/" aria-label="LONDÉ by CVV — на головну"><img src="/images/londe-mark.png" alt="" /><span>LONDÉ <small>BY CVV</small></span></a>
+        <a class="nav-catalog" href="/#catalog"><span aria-hidden="true">☰</span> Каталог</a>
+        <form class="nav-search" action="/" role="search"><label class="sr-only" for="site-search">Пошук товарів</label><span aria-hidden="true">⌕</span><input id="site-search" name="q" type="search" placeholder="Пошук товарів Apple" /></form>
         <nav class="nav-links">
-          <a href="/#catalog">Каталог</a>
           <a href="/#iphone">iPhone</a>
           <a href="/#mac">Mac</a>
+          <a href="/#airpods">AirPods</a>
           <a href="/#watch">Watch</a>
-          <a href="/about.html">Про нас</a>
         </nav>
         <div class="nav-spacer"></div>
         ${account}

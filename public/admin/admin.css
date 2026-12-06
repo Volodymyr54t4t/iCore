@@ -134,3 +134,68 @@ th,td { border-color:var(--line); }
 .brand small,.login-brand small { color:#d2ae68; }
 .side nav a.active i,.page-head p,.login-icon { color:#d2ae68; }
 .side nav a.active,.side nav a:hover { background:#302617; }
+
+/* Admin uses the same calm light palette as the shop. */
+:root { --bg:#f7f7f5; --panel:#fff; --ink:#292824; --muted:#77766f; --line:#e9e7e2; --blue:#8e6d38; --blue-soft:#f3eddf; --violet:#8e6d38; }
+body { color:var(--ink); background:#f7f7f5; }
+.side { color:#4c4a44; border-right:1px solid #e9e7e2; background:#fff; }
+.brand { color:#292824; }
+.brand img,.login-brand img { padding:3px; border:1px solid #292722; border-radius:9px; background:#15130f; }
+.brand span,.login-brand span { color:#292824; }
+.brand small,.login-brand small { color:#8e6d38; }
+.side-label { color:#8b8981; }
+.side a,.side button { color:#615f58; }
+.side nav a.active,.side nav a:hover { color:#5d4724; background:#f3eddf; }
+.side nav a.active i { color:#8e6d38; }
+.side-bottom { border-color:#eceae5; }
+.admin-user b { color:#292824; }
+.admin-user small { color:#77766f; }
+.main { color:#292824; }
+.page-head p,.side nav a.active i,.login-icon { color:#8e6d38; }
+.metrics article,.panel,.order-card,.category-card,.table-panel,.table-wrap { border-color:#e9e7e2; color:#292824; background:#fff; box-shadow:0 7px 22px rgba(24,22,18,.045); }
+.metrics p,.metrics small,.panel p,.panel small { color:#77766f; }
+.metric-icon.blue,.activity-avatar.admin,.metric-icon.violet { color:#795d2e; background:#f3eddf; }
+.toolbar,.filter-pills { color:#4c4a44; }
+.search-box,.pill,.btn.ghost { border-color:#dedbd4; color:#4c4a44; background:#fff; }
+.search-box input { color:#292824; background:#fff; }
+.btn { border:1px solid #282722; color:#fff; background:#282722; box-shadow:none; }
+.btn:hover { background:#454239; }
+.btn.ghost:hover,.icon-btn:hover { border-color:#c8b78e; color:#6e5327; background:#f8f5ed; }
+.table-panel,.table-wrap { background:#fff; }
+table { color:#292824; }
+th { color:#655331; background:#f6f3ec; }
+td { border-color:#eeece7; }
+td small,.order-contact,.customer-cell small { color:#77766f; }
+.product-cell img,.product-cell>span,.activity-avatar { color:#795d2e; background:#f3eddf; }
+.product-cell img { border:1px solid #e9e7e2; }
+.filter-pills { scrollbar-color:#c7b992 #f3f1eb; }
+.pill { border-color:#dedbd4; color:#615f58; }
+.pill.active { border-color:#c8b78e; color:#604a25; background:#f3eddf; }
+.pill b { color:#8b8981; }
+input,select,textarea { border-color:#dedbd4!important; color:#292824!important; background:#fff!important; }
+input:focus,select:focus,textarea:focus { border-color:#b28b4b!important; box-shadow:0 0 0 3px rgba(169,137,77,.12)!important; }
+.modal,.modal-content,.dialog { border-color:#e9e7e2; color:#292824; background:#fff; }
+.toast { border:1px solid #e9e7e2; color:#292824; background:#fff; box-shadow:0 8px 24px rgba(24,22,18,.08); }
+.payment-review { border:1px solid #e9e7e2; background:#fafaf8; }
+.payment-review small,.payment-wait { color:#77766f; }
+.payment-proof,.order-contact a:hover { color:#8e6d38; }
+.order-payment-label select,.order-status-label select { border-color:#dedbd4; color:#4c4a44; background:#fff; }
+.order-call-note { border:1px solid #e8dfcd; color:#655331; background:#f8f5ed; }
+.order-foot { border-color:#e9e7e2; }
+.order-receipt { border-color:#e3d8bf; color:#72582c; background:#faf8f3; }
+.order-receipt:hover { border-color:#c8b78e; color:#4d3b1c; background:#f3eddf; }
+.login-wrap { color:#292824; background:#f7f7f5; }
+.login-intro { background:transparent; }
+.login-brand { color:#292824; }
+.intro-copy p,.login-kicker { color:#8e6d38; }
+.intro-copy h1 i { color:#8e6d38; }
+.intro-copy>span,.intro-stats small { color:#77766f; }
+.login { border:1px solid #e9e7e2; color:#292824; background:#fff; box-shadow:0 16px 48px rgba(24,22,18,.08); }
+.login h2 { color:#292824; }
+.login-note,.login>label { color:#615f58; }
+.login input { border-color:#dedbd4; color:#292824; background:#fff; }
+.login input:focus { border-color:#b28b4b; box-shadow:0 0 0 3px rgba(169,137,77,.12); }
+.login-icon { color:#795d2e; background:#f3eddf; }
+.login-orb.orb-a,.login-orb.orb-b { background:radial-gradient(circle,rgba(169,137,77,.12),transparent 68%); }
+.login-grid { background-image:linear-gradient(rgba(169,137,77,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(169,137,77,.04) 1px,transparent 1px); }
+.back-link { color:#795d2e; }

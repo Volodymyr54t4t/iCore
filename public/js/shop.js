@@ -28,6 +28,8 @@ let activeProductsController;
 const pageSize = 12;
 const selectedFilters = {};
 const facetCache = new Map();
+const initialSearch = new URLSearchParams(location.search).get("q");
+if (initialSearch) searchEl.value = initialSearch;
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);

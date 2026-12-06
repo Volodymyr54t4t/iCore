@@ -9,8 +9,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
-  "background_color": "#090806",
-  "theme_color": "#090806",
+  "background_color": "#111111",
+  "theme_color": "#111111",
   "categories": ["shopping", "lifestyle"],
   "icons": [
     { "src": "/images/pwa-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
