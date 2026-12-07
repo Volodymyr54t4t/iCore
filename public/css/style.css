@@ -679,6 +679,25 @@ body { font-family: Inter, "Helvetica Neue", Arial, sans-serif; }
   object-fit: cover;
   transform: scale(1.2);
 }
+.recent-grid a {
+  overflow: hidden;
+  align-content: start;
+}
+.recent-grid img {
+  height: 190px;
+  object-fit: contain;
+  transform: none;
+}
+.recent-grid b {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  min-height: 2.6em;
+}
 @media (max-width: 520px) {
   .product-card .row { grid-template-columns: minmax(0, 1fr); }
   .product-card .row > .btn.ghost { display: inline-flex; justify-content: center; }

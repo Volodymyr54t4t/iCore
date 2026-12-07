@@ -209,6 +209,7 @@ adminRouter.post("/jabko-import", requireAdmin, asyncHandler(async (req, res) =>
     return res.status(409).json({ error: "Імпорт уже виконується" });
   }
   const test = req.body?.test === true;
+  const testSampleSize = test ? (await jabkoImportSettings()).testSampleSize : 0;
   let rows;
   try {
     ({ rows } = await pool.query(`INSERT INTO catalog_import_runs (source,trigger_type,status,stats) VALUES ('jabko','manual',$1,'{}'::jsonb) RETURNING id,started_at`, [test ? "testing" : "collecting"]));
@@ -221,7 +222,7 @@ adminRouter.post("/jabko-import", requireAdmin, asyncHandler(async (req, res) =>
   res.status(202).json({ id: run.id, status: jabkoJob.status });
   reservation.run({
     dryRun: test,
-    limit: test ? 3 : 0,
+    limit: testSampleSize,
     onProgress: (progress) => { jabkoJob = { ...jabkoJob, status: progress.phase, ...progress }; },
   }).then(async (stats) => {
     const status = test ? "tested" : "completed";

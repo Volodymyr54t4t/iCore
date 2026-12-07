@@ -1,3 +1,3 @@
-import { mountNav } from "./api.js?v=4";
+import { mountNav } from "./api.js?v=6";
 
 await mountNav();

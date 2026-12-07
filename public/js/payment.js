@@ -1,4 +1,4 @@
-import { api, formatPrice, mountNav, toast } from "./api.js?v=4";
+import { api, formatPrice, mountNav, toast } from "./api.js?v=6";
 
 await mountNav();
 const root = document.getElementById("payment");

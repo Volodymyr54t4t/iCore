@@ -1,9 +1,12 @@
 import { pool } from "../db/pool.js";
+import { ukrainianProductDescription, ukrainianProductName, ukrainianSpecifications, ukrainianText } from "./productLocalization.js";
 
 const CATEGORIES = [
   { slug: "iphone", url: "https://jabko.ua/iphone/", name: "iPhone" },
   { slug: "airpods", url: "https://jabko.ua/apple-airpods/", name: "AirPods" },
   { slug: "mac", url: "https://jabko.ua/mac/", name: "Mac" },
+  { slug: "watch", url: "https://jabko.ua/rus/apple-watch/", name: "Apple Watch" },
+  { slug: "computers", url: "https://jabko.ua/rus/kompjuteri-i-noutbuki/", name: "ПК та ноутбуки" },
 ];
 const HEADERS = {
   "User-Agent": "Mozilla/5.0 (compatible; iCoreCatalogImporter/1.0; +https://icore.store)",
@@ -13,8 +16,8 @@ let importRunning = false;
 
 function isUsedProduct(product) {
   const description = Object.entries(product.specifications || {}).flat().join(" ");
-  return /б\s*[\/\\]\s*у|б\s+у|вживан|як\s+нов(ий|а|е)|хороший\s+стан|стандартна\s+батарея|refurbished|\bused\b/i
-    .test(`${product.name || ""} ${product.sourceUrl || ""} ${description}`);
+  return /б\s*[\/\\.-]\s*[ув]|б\s+[ув]|б\s*\/\s*[ув]|вживан|уживан|бывш.{0,20}употреб|вторичн|як\s+нов(ий|а|е)|хороший\s+стан|стандартна\s+батарея|відновлен|восстановлен|уцен[её]н|(?:^|[-_/])b-u(?:[-_/]|$)|refurbished|renewed|trade[\s-]*in|\bused\b/i
+    .test(`${product.name || ""} ${product.sourceUrl || ""} ${product.description || ""} ${description}`);
 }
 
 function isUltraWarrantyProduct(product) {
@@ -188,47 +191,50 @@ function markupFor(category, product = {}) {
   if (category === "iphone") return /\bpro\b/i.test(name) ? 5 : 7;
   if (category === "mac") return /mac\s*book\s*pro|mac\s*pro|mac\s*studio/i.test(name) ? 5 : 6;
   if (category === "airpods") return /чохол|кейс|амбушур|насадк|кабель|адаптер|зарядн|ремінець|накладк|case|cover|ear\s*tip|cable|adapter|charger/i.test(name) ? 15 : 10;
+  if (category === "watch") return 5;
+  if (category === "computers") return /gaming|геймер|workstation|робоча\s+станція/i.test(name) ? 4 : 5;
   return 0;
 }
 
 function shopPrice(sourcePrice, markup) { return Math.round(sourcePrice * (1 + markup / 100)); }
 
-async function prepareDatabaseForFirstSync() {
-  const { rows } = await pool.query("SELECT value FROM system_flags WHERE key='jabko_initial_cleanup_done'");
-  if (rows[0]?.value === "true") return false;
-  await pool.query("BEGIN");
-  try {
-    await pool.query("DELETE FROM products");
-    await pool.query(`INSERT INTO system_flags (key, value, updated_at) VALUES ('jabko_initial_cleanup_done','true',NOW())
-      ON CONFLICT (key) DO UPDATE SET value='true', updated_at=NOW()`);
-    await pool.query("COMMIT");
-    return true;
-  } catch (error) {
-    await pool.query("ROLLBACK");
-    throw error;
-  }
+function selectCategories(slugs) {
+  if (!slugs?.length) return CATEGORIES;
+  const requested = new Set(slugs.map((slug) => String(slug).trim()).filter(Boolean));
+  const selected = CATEGORIES.filter((category) => requested.has(category.slug));
+  const unknown = [...requested].filter((slug) => !CATEGORIES.some((category) => category.slug === slug));
+  if (unknown.length) throw new Error(`Невідомі категорії Ябко: ${unknown.join(", ")}`);
+  if (!selected.length) throw new Error("Не вибрано категорій для імпорту");
+  return selected;
 }
 
 async function upsertProduct(product, categoryIds, db = pool) {
   const markup = markupFor(product.category, product);
   const nextPrice = shopPrice(product.price, markup);
   const oldPrice = product.sourceOldPrice ? shopPrice(product.sourceOldPrice, markup) : null;
+  const sourceSuffix = String(product.sourceId || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const uniqueSlug = sourceSuffix ? `${product.slug}-${sourceSuffix}` : product.slug;
+  const localizedName = ukrainianProductName(product.name, product.category);
+  const localizedSpecs = ukrainianSpecifications(product.specifications);
+  const localizedDescription = ukrainianProductDescription({ name: product.name, categorySlug: product.category, specifications: product.specifications });
+  const original = { name: product.name, tagline: "", description: product.description, color: product.color, specifications: product.specifications };
   const { rows } = await db.query(`INSERT INTO products
     (category_id, slug, name, tagline, description, price, old_price, color, storage, stock, image_url, featured,
-     source, source_id, source_url, source_sku, source_model, source_available, source_price, source_old_price, markup_percent, brand, specifications, images, is_active, cost_price)
-    VALUES ($1,$2,$3,'',$4,$5,$6,$7,$8,$9,$10,FALSE,'jabko',$11,$12,$13,$14,$15,$16,$17,$18,$19,$20::jsonb,$21::jsonb,TRUE,$22)
+     source, source_id, source_url, source_sku, source_model, source_available, source_price, source_old_price, markup_percent, brand, specifications, images, is_active, cost_price, source_original)
+    VALUES ($1,$2,$3,'',$4,$5,$6,$7,$8,$9,$10,FALSE,'jabko',$11,$12,$13,$14,$15,$16,$17,$18,$19,$20::jsonb,$21::jsonb,TRUE,$22,$23::jsonb)
     ON CONFLICT (source, source_id) WHERE source_id IS NOT NULL DO UPDATE SET
       category_id=EXCLUDED.category_id, slug=EXCLUDED.slug, name=EXCLUDED.name, description=EXCLUDED.description,
       price=EXCLUDED.price, old_price=EXCLUDED.old_price, color=EXCLUDED.color, storage=EXCLUDED.storage,
       stock=EXCLUDED.stock, image_url=EXCLUDED.image_url, source_url=EXCLUDED.source_url, source_sku=EXCLUDED.source_sku,
       source_model=EXCLUDED.source_model, source_available=EXCLUDED.source_available,
       source_price=EXCLUDED.source_price, source_old_price=EXCLUDED.source_old_price, markup_percent=EXCLUDED.markup_percent,
-      brand=EXCLUDED.brand, specifications=EXCLUDED.specifications, images=EXCLUDED.images, is_active=TRUE, cost_price=EXCLUDED.cost_price, updated_at=NOW()
+      brand=EXCLUDED.brand, specifications=EXCLUDED.specifications, images=EXCLUDED.images, is_active=TRUE, cost_price=EXCLUDED.cost_price,
+      source_original=COALESCE(products.source_original,EXCLUDED.source_original), updated_at=NOW()
     RETURNING id, (xmax = 0) AS inserted`, [
-    categoryIds[product.category], product.slug, product.name, product.description, nextPrice, oldPrice,
-    product.color, product.storage, product.available ? 1 : 0, product.imageUrl, product.sourceId,
+    categoryIds[product.category], uniqueSlug, localizedName, localizedDescription, nextPrice, oldPrice,
+    ukrainianText(product.color), product.storage, product.available ? 1 : 0, product.imageUrl, product.sourceId,
     product.sourceUrl, product.sourceSku, product.sourceModel, product.available, product.price, product.sourceOldPrice, markup, product.brand,
-    JSON.stringify(product.specifications), JSON.stringify(product.images), product.price,
+    JSON.stringify(localizedSpecs), JSON.stringify(product.images), product.price, JSON.stringify(original),
   ]);
   return { id: rows[0].id, updated: !rows[0].inserted, price: nextPrice };
 }
@@ -259,14 +265,15 @@ export async function verifyJabkoDatabaseWrite() {
   }
 }
 
-async function runJabkoImportInternal({ limit = 0, dryRun = false, onProgress = () => {} } = {}) {
+async function runJabkoImportInternal({ limit = 0, dryRun = false, categories: categorySlugs, onProgress = () => {} } = {}) {
+  const categoriesToImport = selectCategories(categorySlugs);
   const stats = { found: 0, imported: 0, updated: 0, new: 0, skipped: 0, errors: 0, pages: {}, categoryWarnings: [], errorMessages: [], sample: [] };
   const listings = [];
   let remaining = limit;
-  for (let categoryIndex = 0; categoryIndex < CATEGORIES.length; categoryIndex += 1) {
+  for (let categoryIndex = 0; categoryIndex < categoriesToImport.length; categoryIndex += 1) {
     if (limit && remaining <= 0) break;
-    const category = CATEGORIES[categoryIndex];
-    const categoryLimit = limit ? Math.max(1, Math.ceil(remaining / (CATEGORIES.length - categoryIndex))) : 0;
+    const category = categoriesToImport[categoryIndex];
+    const categoryLimit = limit ? Math.max(1, Math.ceil(remaining / (categoriesToImport.length - categoryIndex))) : 0;
     const result = await collectCategory(category, categoryLimit, (progress) => onProgress({ phase: "collecting", ...progress, stats }));
     stats.pages[category.slug] = result.pages;
     if (!result.products.length) stats.categoryWarnings.push(`У категорії ${category.slug} не знайдено товарів; попередні товари залишено без змін`);
@@ -275,7 +282,7 @@ async function runJabkoImportInternal({ limit = 0, dryRun = false, onProgress = 
   }
   const uniqueListings = [...new Map(listings.map((item) => [item.sourceId, item])).values()];
   stats.found = uniqueListings.length;
-  if (!stats.found) throw new Error(`Не знайдено товарів у жодній категорії Ябко (${CATEGORIES.map((category) => category.slug).join(", ")}); базу не змінено`);
+  if (!stats.found) throw new Error(`Не знайдено товарів у вибраних категоріях Ябко (${categoriesToImport.map((category) => category.slug).join(", ")}); базу не змінено`);
   onProgress({ phase: "product-pages", current: 0, total: stats.found, stats });
 
   const enriched = [];
@@ -311,12 +318,9 @@ async function runJabkoImportInternal({ limit = 0, dryRun = false, onProgress = 
   if (!dryRun && limit && !enriched.length) throw new Error("Тестовий імпорт не отримав товарів");
   if (dryRun) return stats;
 
-  // Never run the one-time legacy cleanup on a partial catalog response.
-  const cleaned = stats.categoryWarnings.length ? false : await prepareDatabaseForFirstSync();
-  stats.cleanedLegacyProducts = cleaned;
-  const { rows: categories } = await pool.query("SELECT id, slug FROM categories WHERE slug = ANY($1::text[])", [CATEGORIES.map((category) => category.slug)]);
+  const { rows: categories } = await pool.query("SELECT id, slug FROM categories WHERE slug = ANY($1::text[])", [categoriesToImport.map((category) => category.slug)]);
   const categoryIds = Object.fromEntries(categories.map((category) => [category.slug, category.id]));
-  for (const category of CATEGORIES) if (!categoryIds[category.slug]) throw new Error(`Не знайдено категорію ${category.slug}`);
+  for (const category of categoriesToImport) if (!categoryIds[category.slug]) throw new Error(`Не знайдено категорію ${category.slug}`);
 
   for (const product of enriched) {
     try {
@@ -334,15 +338,10 @@ async function runJabkoImportInternal({ limit = 0, dryRun = false, onProgress = 
   }
 
   if (!limit) {
-    for (const category of CATEGORIES) {
+    for (const category of categoriesToImport) {
       const ids = uniqueListings.filter((item) => item.category === category.slug).map((item) => item.sourceId);
       if (ids.length) await pool.query("UPDATE products SET is_active=FALSE, source_available=FALSE, stock=0, updated_at=NOW() WHERE source='jabko' AND category_id=$1 AND NOT (source_id = ANY($2::text[]))", [categoryIds[category.slug], ids]);
     }
-    const removedUltra = await pool.query(
-      "DELETE FROM products WHERE source='jabko' AND name ~* $1 RETURNING id",
-      ["\\(\\s*ultra\\s*\\)\\s*$"]
-    );
-    stats.removedUltraWarranty = removedUltra.rowCount;
   }
   return stats;
 }
@@ -373,10 +372,11 @@ export function reserveJabkoImport() {
   };
 }
 
-export async function scanJabkoCatalog({ onProgress = () => {} } = {}) {
+export async function scanJabkoCatalog({ categories: categorySlugs, onProgress = () => {} } = {}) {
+  const categoriesToScan = selectCategories(categorySlugs);
   const result = { found: 0, categories: {}, pages: {} };
   const ids = new Set();
-  for (const category of CATEGORIES) {
+  for (const category of categoriesToScan) {
     const scanned = await collectCategory(category, 0, (progress) => onProgress(progress));
     result.categories[category.slug] = scanned.products.length;
     result.pages[category.slug] = scanned.pages;
@@ -390,7 +390,8 @@ export async function scanJabkoCatalog({ onProgress = () => {} } = {}) {
 export async function jabkoImportSettings() {
   return {
     iphoneMarkupPercent: 7,
-    otherMarkupPercent: 10,
+    otherMarkupPercent: 6,
+    testSampleSize: CATEGORIES.length,
     markupRules: [
       { label: "iPhone", rate: "7%" },
       { label: "iPhone Pro / Pro Max", rate: "5%" },
@@ -398,6 +399,8 @@ export async function jabkoImportSettings() {
       { label: "Аксесуари AirPods", rate: "15%" },
       { label: "MacBook Air та інші Mac", rate: "6%" },
       { label: "MacBook Pro та преміальні Mac", rate: "5%" },
+      { label: "Apple Watch", rate: "5%" },
+      { label: "ПК та ноутбуки", rate: "5% (ігрові/робочі станції — 4%)" },
     ],
     categories: CATEGORIES,
   };

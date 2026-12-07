@@ -12,6 +12,7 @@ import crypto from "node:crypto";
 import { sendContactMail } from "../services/contactMail.js";
 import { subscribeNewsletter } from "../services/newsletter.js";
 import { cancelCustomerReservation, createReservation, getCustomerReservation, signReservation } from "../services/reservations.js";
+import { ukrainianCategoryName, ukrainianProductDescription, ukrainianProductName, ukrainianSpecifications } from "../services/productLocalization.js";
 
 export const publicRouter = Router();
 
@@ -69,14 +70,19 @@ function allowSubscribeRequest(ip) {
 }
 
 function mapProduct(row, { includeDetails = true } = {}) {
+  const isJabkoProduct = row.source === "jabko";
+  const productSpecifications = row.specifications || {};
+  const hasRussianText = /[ыэъё]/i.test(`${row.name || ""} ${row.tagline || ""} ${row.description || ""} ${Object.keys(productSpecifications).join(" ")}`);
+  const needsUkrainianCopy = isJabkoProduct || hasRussianText;
+  const name = ukrainianProductName(row.name, row.category_slug);
   const product = {
     id: row.id,
     slug: row.slug,
-    name: row.name,
-    tagline: row.tagline,
+    name,
+    tagline: needsUkrainianCopy ? "" : row.tagline,
     price: row.price,
     oldPrice: row.old_price,
-    color: row.color,
+    color: ukrainianProductName(row.color),
     storage: row.storage,
     stock: row.stock,
     imageUrl: row.image_url,
@@ -85,12 +91,14 @@ function mapProduct(row, { includeDetails = true } = {}) {
     category: {
       id: row.category_id,
       slug: row.category_slug,
-      name: row.category_name,
+      name: ukrainianCategoryName(row.category_slug, row.category_name),
     },
   };
   if (includeDetails) {
-    product.description = row.description;
-    product.specifications = row.specifications || {};
+    product.description = needsUkrainianCopy
+      ? ukrainianProductDescription({ name: row.name, categorySlug: row.category_slug, specifications: row.specifications })
+      : row.description;
+    product.specifications = needsUkrainianCopy ? ukrainianSpecifications(row.specifications) : productSpecifications;
   }
   return product;
 }
@@ -109,7 +117,7 @@ publicRouter.get("/categories", asyncHandler(async (_req, res) => {
      GROUP BY c.id, c.slug, c.name
      ORDER BY MIN(c.sort_order), c.name`
   );
-  res.json(rows);
+  res.json(rows.map((row) => ({ ...row, name: ukrainianCategoryName(row.slug, row.name) })));
 }));
 
 publicRouter.get("/content", asyncHandler(async (req, res) => {
@@ -196,6 +204,8 @@ publicRouter.get("/products", asyncHandler(async (req, res) => {
   if (sort === "price_desc") order = "p.price DESC";
   if (sort === "name") order = "p.name ASC";
   if (sort === "availability") order = "(CASE WHEN p.source = 'jabko' THEN p.source_available ELSE p.stock > 0 END) DESC, p.featured DESC, p.id DESC";
+  const availabilityOrder = "(CASE WHEN p.source = 'jabko' THEN p.source_available ELSE p.stock > 0 END) DESC";
+  if (sort !== "availability") order = `${availabilityOrder}, ${order}`;
 
   const sql = `${PRODUCT_SELECT} ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY ${order}`;
   if (req.query.limit !== undefined) {

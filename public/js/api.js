@@ -156,16 +156,10 @@ export function nav(me = null) {
           <button class="nav-catalog" id="catalog-menu-toggle" type="button" aria-expanded="false" aria-controls="catalog-dropdown">Каталог <span class="catalog-chevron" aria-hidden="true">▾</span></button>
           <div class="catalog-dropdown" id="catalog-dropdown" hidden>
             <div class="catalog-dropdown-head"><strong>Каталог товарів</strong><a href="/#catalog">Усі товари →</a></div>
-            <div class="catalog-dropdown-content"><div><p>Категорії</p><div class="catalog-dropdown-categories" id="nav-category-links"><span class="catalog-menu-loading">Завантажуємо…</span></div></div><div><p>Популярні розділи</p><div class="catalog-dropdown-shortcuts"><a href="/?category=mac&amp;q=MacBook#catalog">Ноутбуки MacBook <span>→</span></a><a href="/?category=mac&amp;q=iMac#catalog">Комп’ютери iMac <span>→</span></a><a href="/?category=watch#catalog">Годинники Apple Watch <span>→</span></a><a href="/?category=ipad#catalog">Планшети iPad <span>→</span></a><a href="/?category=accessories#catalog">Аксесуари <span>→</span></a></div></div></div>
+            <div class="catalog-dropdown-content"><div><p>Категорії</p><div class="catalog-dropdown-categories" id="nav-category-links"><span class="catalog-menu-loading">Завантажуємо…</span></div></div><div><p>Популярні розділи</p><div class="catalog-dropdown-shortcuts"><a href="/?category=mac&amp;q=MacBook#catalog">Ноутбуки MacBook <span>→</span></a><a href="/?category=mac&amp;q=iMac#catalog">Комп’ютери iMac <span>→</span></a><a href="/?category=computers#catalog">ПК та ноутбуки <span>→</span></a><a href="/?category=watch#catalog">Годинники Apple Watch <span>→</span></a><a href="/?category=ipad#catalog">Планшети iPad <span>→</span></a><a href="/?category=accessories#catalog">Аксесуари <span>→</span></a></div></div></div>
           </div>
         </div>
         <form class="nav-search" action="/" role="search"><label class="sr-only" for="site-search">Пошук товарів</label><span aria-hidden="true">⌕</span><input id="site-search" name="q" type="search" placeholder="Пошук товарів Apple" /></form>
-        <nav class="nav-links">
-          <a href="/?category=iphone#catalog">iPhone</a>
-          <a href="/?category=mac#catalog">Mac</a>
-          <a href="/?category=airpods#catalog">AirPods</a>
-          <a href="/?category=watch#catalog">Watch</a>
-        </nav>
         <div class="nav-spacer"></div>
         ${account}
         <a class="tracking-link" href="/track-order.html" aria-label="Мої замовлення" title="Мої замовлення"><span>Мої замовлення</span></a>
@@ -206,7 +200,7 @@ function initCatalogMenu() {
   document.addEventListener("click", (event) => { if (!event.target.closest(".nav-catalog-wrap")) close(); });
   document.addEventListener("keydown", (event) => { if (event.key === "Escape") close(); });
   api("/api/categories").then((categories) => {
-    const labels = { iphone: "Смартфони iPhone", mac: "Mac", airpods: "AirPods", ipad: "iPad", watch: "Apple Watch", accessories: "Аксесуари" };
+    const labels = { iphone: "Смартфони iPhone", mac: "Mac", airpods: "AirPods", ipad: "iPad", watch: "Apple Watch", computers: "ПК та ноутбуки", accessories: "Аксесуари" };
     const cleanLabel = (category) => labels[category.slug] || String(category.name || "").replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "").replace(/^[\p{P}\p{S}\s]+|[\p{P}\p{S}\s]+$/gu, "").trim();
     links.innerHTML = categories.map((category) => `<a href="/?category=${encodeURIComponent(category.slug)}#catalog"><span>${cleanLabel(category)}</span><small>${Number(category.product_count || 0).toLocaleString("uk-UA")} товарів</small><b>→</b></a>`).join("") || '<span class="catalog-menu-unavailable">Категорії поки не завантажилися</span>';
   }).catch(() => { links.innerHTML = '<span class="catalog-menu-unavailable">Не вдалося завантажити категорії</span>'; });

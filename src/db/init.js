@@ -268,6 +268,7 @@ export async function initDatabase() {
   await ensureColumn("products", "brand", "brand TEXT NOT NULL DEFAULT ''");
   await ensureColumn("products", "specifications", "specifications JSONB NOT NULL DEFAULT '{}'::jsonb");
   await ensureColumn("products", "images", "images JSONB NOT NULL DEFAULT '[]'::jsonb");
+  await ensureColumn("products", "source_original", "source_original JSONB");
   await ensureColumn("products", "is_active", "is_active BOOLEAN NOT NULL DEFAULT TRUE");
   await pool.query("CREATE UNIQUE INDEX IF NOT EXISTS products_source_source_id_uidx ON products (source, source_id) WHERE source_id IS NOT NULL");
 
@@ -286,6 +287,8 @@ export async function initDatabase() {
     { slug: "iphone", name: "iPhone", sort_order: 1 },
     { slug: "airpods", name: "AirPods", sort_order: 2 },
     { slug: "mac", name: "Mac", sort_order: 3 },
+    { slug: "watch", name: "Apple Watch", sort_order: 4 },
+    { slug: "computers", name: "ПК та ноутбуки", sort_order: 5 },
   ];
   for (const category of importCategories) {
     await pool.query(

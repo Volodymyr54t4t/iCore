@@ -1,4 +1,4 @@
-import { api, formatPrice, addToCart, mountNav, showCartConfirmation, isFavorite, toggleFavorite, toast } from "./api.js?v=4";
+import { api, formatPrice, addToCart, mountNav, showCartConfirmation, isFavorite, toggleFavorite, toast } from "./api.js?v=6";
 import { addCompared, isCompared, removeCompared, getCompared, COMPARE_LIMIT } from "./compare.js";
 
 await mountNav();
@@ -160,7 +160,7 @@ async function load({ append = false } = {}) {
 }
 
 const categoriesPromise = api("/api/categories").then((categories) => {
-  const labels = { iphone: "iPhone", mac: "Mac", airpods: "AirPods", ipad: "iPad", watch: "Watch", accessories: "Аксесуари" };
+  const labels = { iphone: "iPhone", mac: "Mac", airpods: "AirPods", ipad: "iPad", watch: "Apple Watch", computers: "ПК та ноутбуки", accessories: "Аксесуари" };
   chipsEl.innerHTML = categories
     .map((c) => `<button class="chip ${c.slug === category ? "active" : ""}" data-category="${escapeHtml(c.slug)}" id="${escapeHtml(c.slug)}">${escapeHtml(labels[c.slug] || String(c.name || "").replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "").replace(/^[\p{P}\p{S}\s]+|[\p{P}\p{S}\s]+$/gu, "").trim())}</button>`)
     .join("");

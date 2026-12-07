@@ -9,6 +9,8 @@ const scanOnly = args.includes("--scan-only");
 const checkDb = args.includes("--check-db");
 const limitArg = args.find((arg) => arg.startsWith("--limit="));
 const limit = Math.max(0, Number(limitArg?.split("=")[1]) || 0);
+const categoriesArg = args.find((arg) => arg.startsWith("--categories="));
+const categories = categoriesArg?.split("=")[1].split(",").map((slug) => slug.trim()).filter(Boolean);
 let runId = null;
 
 try {
@@ -21,9 +23,10 @@ try {
       runId = rows[0].id;
     }
   }
-  const stats = checkDb ? await verifyJabkoDatabaseWrite() : scanOnly ? await scanJabkoCatalog() : await runJabkoImport({
+  const stats = checkDb ? await verifyJabkoDatabaseWrite() : scanOnly ? await scanJabkoCatalog({ categories }) : await runJabkoImport({
     dryRun,
     limit,
+    categories,
     onProgress: (progress) => {
       if (progress.phase === "collecting") console.log(`Сторінка ${progress.page}: ${progress.category}`);
       else if (progress.current === 0 || progress.current === progress.total || progress.current % 25 === 0) console.log(`${progress.phase}: ${progress.current}/${progress.total}`);

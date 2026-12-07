@@ -1,4 +1,4 @@
-import { mountNav, formatPrice } from "./api.js?v=4";
+import { mountNav, formatPrice } from "./api.js?v=6";
 import { clearCompared, getCompared, removeCompared } from "./compare.js";
 
 await mountNav();

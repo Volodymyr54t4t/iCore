@@ -1620,3 +1620,5 @@ input:focus,select:focus,textarea:focus { border-color:#d5ad55; box-shadow:0 0 0
 .product-box-contents summary>span { color:#b8b8b8; }
 .catalog-facets:empty,
 .catalog-facets[hidden] { display:none!important; }
+.product-category { color:#eeeeee!important; background:#383838!important; }
+.product-card-compare.is-selected { color:#242424!important; background:#e2c987!important; }
